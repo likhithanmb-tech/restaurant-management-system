@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RestaurantPro — Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0d0d0d;
+  --surface: #161616;
+  --surface2: #1f1f1f;
+  --border: #2a2a2a;
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --red: #e05252;
+  --green: #52b788;
+  --blue: #5b8dee;
+  --text: #f0ece4;
+  --text-muted: #888;
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --radius: 10px;
+  --sidebar-w: 240px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:var(--font-body); min-height:100vh; display:flex; }
+
+/* ── SIDEBAR ── */
+#sidebar {
+  width:var(--sidebar-w); background:var(--surface); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; position:fixed; height:100vh; z-index:100; transition:.3s;
+}
+.sidebar-logo {
+  padding:28px 24px 20px;
+  border-bottom:1px solid var(--border);
+}
+.sidebar-logo h1 { font-family:var(--font-display); color:var(--gold); font-size:1.3rem; letter-spacing:.5px; }
+.sidebar-logo p { color:var(--text-muted); font-size:.72rem; margin-top:2px; }
+.nav-label { font-size:.65rem; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); padding:18px 24px 8px; }
+.nav-item {
+  display:flex; align-items:center; gap:12px; padding:11px 24px;
+  color:var(--text-muted); cursor:pointer; transition:.2s; font-size:.88rem; border-left:3px solid transparent;
+}
+.nav-item:hover { color:var(--text); background:var(--surface2); }
+.nav-item.active { color:var(--gold); background:rgba(201,168,76,.08); border-left-color:var(--gold); }
+.nav-item i { width:18px; text-align:center; font-size:.9rem; }
+.sidebar-footer { margin-top:auto; padding:20px 24px; border-top:1px solid var(--border); }
+.sidebar-footer p { color:var(--text-muted); font-size:.75rem; }
+
+/* ── MAIN ── */
+#main { margin-left:var(--sidebar-w); flex:1; min-height:100vh; }
+.topbar {
+  background:var(--surface); border-bottom:1px solid var(--border);
+  padding:16px 32px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50;
+}
+.topbar h2 { font-family:var(--font-display); font-size:1.4rem; color:var(--text); }
+.topbar-right { display:flex; align-items:center; gap:14px; }
+.badge { background:var(--gold); color:#000; font-size:.7rem; font-weight:600; padding:2px 8px; border-radius:20px; }
+
+/* ── PAGE ── */
+.page { display:none; padding:32px; animation:fadeIn .3s ease; }
+.page.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+/* ── CARDS ── */
+.stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:32px; }
+.stat-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:22px; position:relative; overflow:hidden;
+}
+.stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--gold); }
+.stat-card.green::before { background:var(--green); }
+.stat-card.blue::before { background:var(--blue); }
+.stat-card.red::before { background:var(--red); }
+.stat-card .icon { font-size:1.6rem; margin-bottom:10px; opacity:.8; }
+.stat-card .value { font-family:var(--font-display); font-size:2rem; font-weight:700; }
+.stat-card .label { color:var(--text-muted); font-size:.8rem; margin-top:4px; }
+
+/* ── TABLE ── */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; margin-bottom:24px; }
+.card-header { padding:18px 22px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.card-header h3 { font-family:var(--font-display); font-size:1.05rem; }
+.data-table { width:100%; border-collapse:collapse; }
+.data-table th { background:var(--surface2); padding:12px 16px; text-align:left; font-size:.75rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); font-weight:600; }
+.data-table td { padding:13px 16px; border-bottom:1px solid var(--border); font-size:.87rem; }
+.data-table tr:last-child td { border-bottom:none; }
+.data-table tr:hover td { background:rgba(255,255,255,.02); }
+
+/* ── FORM ── */
+.form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+.form-group { display:flex; flex-direction:column; gap:6px; }
+.form-group label { font-size:.78rem; color:var(--text-muted); letter-spacing:.5px; }
+.form-group input, .form-group select, .form-group textarea {
+  background:var(--surface2); border:1px solid var(--border); border-radius:8px;
+  color:var(--text); padding:10px 14px; font-family:var(--font-body); font-size:.88rem; outline:none; transition:.2s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--gold); }
+.form-group textarea { resize:vertical; min-height:80px; }
+
+/* ── BUTTONS ── */
+.btn { padding:10px 20px; border-radius:8px; border:none; cursor:pointer; font-family:var(--font-body); font-size:.85rem; font-weight:500; transition:.2s; display:inline-flex; align-items:center; gap:7px; }
+.btn-gold { background:var(--gold); color:#000; }
+.btn-gold:hover { background:var(--gold-light); }
+.btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+.btn-outline:hover { border-color:var(--gold); color:var(--gold); }
+.btn-danger { background:rgba(224,82,82,.15); color:var(--red); border:1px solid rgba(224,82,82,.3); }
+.btn-danger:hover { background:var(--red); color:#fff; }
+.btn-success { background:rgba(82,183,136,.15); color:var(--green); border:1px solid rgba(82,183,136,.3); }
+.btn-success:hover { background:var(--green); color:#fff; }
+.btn-sm { padding:6px 14px; font-size:.78rem; }
+
+/* ── BADGES ── */
+.pill { display:inline-block; padding:3px 10px; border-radius:20px; font-size:.72rem; font-weight:600; }
+.pill-green { background:rgba(82,183,136,.15); color:var(--green); }
+.pill-red { background:rgba(224,82,82,.15); color:var(--red); }
+.pill-gold { background:rgba(201,168,76,.15); color:var(--gold); }
+.pill-blue { background:rgba(91,141,238,.15); color:var(--blue); }
+.pill-gray { background:rgba(136,136,136,.15); color:var(--text-muted); }
+
+/* ── HOME PAGE ── */
+.hero {
+  background: linear-gradient(135deg, #1a1208 0%, #0d0d0d 60%);
+  border:1px solid var(--border); border-radius:16px; padding:48px; margin-bottom:32px;
+  position:relative; overflow:hidden;
+}
+.hero::before {
+  content:''; position:absolute; top:-60px; right:-60px; width:300px; height:300px;
+  background:radial-gradient(circle, rgba(201,168,76,.12) 0%, transparent 70%);
+}
+.hero h1 { font-family:var(--font-display); font-size:2.6rem; line-height:1.2; margin-bottom:12px; }
+.hero h1 span { color:var(--gold); }
+.hero p { color:var(--text-muted); font-size:1rem; max-width:480px; line-height:1.6; }
+.quick-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-top:28px; }
+.qa-card {
+  background:var(--surface2); border:1px solid var(--border); border-radius:10px;
+  padding:20px; text-align:center; cursor:pointer; transition:.2s;
+}
+.qa-card:hover { border-color:var(--gold); transform:translateY(-2px); }
+.qa-card i { font-size:1.8rem; color:var(--gold); margin-bottom:8px; }
+.qa-card p { font-size:.82rem; color:var(--text-muted); }
+
+/* ── FLOOR MAP (Tables) ── */
+.floor-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:14px; }
+.table-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:10px;
+  padding:18px; text-align:center; cursor:pointer; transition:.2s; position:relative;
+}
+.table-card:hover { transform:translateY(-2px); }
+.table-card.available { border-color:var(--green); }
+.table-card.occupied { border-color:var(--red); }
+.table-card.reserved { border-color:var(--gold); }
+.table-card .table-num { font-family:var(--font-display); font-size:1.8rem; font-weight:700; }
+.table-card .table-info { font-size:.75rem; color:var(--text-muted); margin-top:4px; }
+
+/* ── MODAL ── */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:200; align-items:center; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:32px; width:90%; max-width:540px; max-height:90vh; overflow-y:auto; animation:fadeIn .2s ease; }
+.modal h3 { font-family:var(--font-display); font-size:1.2rem; margin-bottom:22px; }
+.modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:24px; }
+
+/* ── ORDER BUILDER ── */
+.menu-picker { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; margin-bottom:18px; }
+.menu-pick-item {
+  background:var(--surface2); border:1px solid var(--border); border-radius:8px;
+  padding:12px; cursor:pointer; transition:.2s; font-size:.82rem;
+}
+.menu-pick-item:hover { border-color:var(--gold); }
+.menu-pick-item .item-name { font-weight:600; margin-bottom:3px; }
+.menu-pick-item .item-price { color:var(--gold); font-size:.78rem; }
+.order-items-list { margin-bottom:16px; }
+.order-item-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:.84rem; }
+.order-item-row:last-child { border-bottom:none; }
+.qty-btn { background:var(--surface2); border:1px solid var(--border); color:var(--text); width:26px; height:26px; border-radius:6px; cursor:pointer; font-size:.9rem; display:flex; align-items:center; justify-content:center; }
+.qty-btn:hover { border-color:var(--gold); color:var(--gold); }
+
+/* ── BILLING ── */
+.bill-summary { background:var(--surface2); border-radius:10px; padding:20px; }
+.bill-row { display:flex; justify-content:space-between; padding:6px 0; font-size:.88rem; }
+.bill-row.total { border-top:1px solid var(--border); padding-top:12px; margin-top:6px; font-family:var(--font-display); font-size:1.1rem; color:var(--gold); font-weight:700; }
+
+/* ── TOAST ── */
+#toast { position:fixed; bottom:28px; right:28px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 20px; font-size:.85rem; z-index:999; opacity:0; transition:.3s; pointer-events:none; display:flex; align-items:center; gap:10px; }
+#toast.show { opacity:1; }
+#toast.success { border-color:var(--green); color:var(--green); }
+#toast.error { border-color:var(--red); color:var(--red); }
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px) {
+  #sidebar { transform:translateX(-100%); }
+  #main { margin-left:0; }
+  .page { padding:20px; }
+  .hero { padding:28px; }
+  .hero h1 { font-size:1.8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <h1>🍽 RestaurantPro</h1>
+    <p>Management System</p>
+  </div>
+  <div class="nav-label">Main</div>
+  <div class="nav-item active" onclick="navigate('home')"><i class="fa fa-house"></i> Home</div>
+  <div class="nav-item" onclick="navigate('dashboard')"><i class="fa fa-chart-pie"></i> Dashboard</div>
+  <div class="nav-label">Operations</div>
+  <div class="nav-item" onclick="navigate('menu')"><i class="fa fa-utensils"></i> Menu</div>
+  <div class="nav-item" onclick="navigate('tables')"><i class="fa fa-border-all"></i> Tables</div>
+  <div class="nav-item" onclick="navigate('reservations')"><i class="fa fa-calendar-check"></i> Reservations</div>
+  <div class="nav-item" onclick="navigate('orders')"><i class="fa fa-receipt"></i> Orders</div>
+  <div class="nav-item" onclick="navigate('billing')"><i class="fa fa-file-invoice-dollar"></i> Billing</div>
+  <div class="nav-label">Management</div>
+  <div class="nav-item" onclick="navigate('staff')"><i class="fa fa-users"></i> Staff</div>
+  <div class="sidebar-footer">
+    <p>v1.0 &nbsp;|&nbsp; DBMS Mini Project</p>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+  <div class="topbar">
+    <h2 id="page-title">Home</h2>
+    <div class="topbar-right">
+      <span id="current-date" style="color:var(--text-muted);font-size:.82rem;"></span>
+      <span class="badge">Admin</span>
+    </div>
+  </div>
+
+  <!-- HOME PAGE -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <h1>Welcome to <span>RestaurantPro</span></h1>
+      <p>Your all-in-one restaurant management system. Manage orders, reservations, staff, and more from one place.</p>
+      <div class="quick-actions">
+        <div class="qa-card" onclick="navigate('orders')"><i class="fa fa-receipt"></i><p>New Order</p></div>
+        <div class="qa-card" onclick="navigate('reservations')"><i class="fa fa-calendar-plus"></i><p>Reservation</p></div>
+        <div class="qa-card" onclick="navigate('menu')"><i class="fa fa-utensils"></i><p>Menu</p></div>
+        <div class="qa-card" onclick="navigate('billing')"><i class="fa fa-cash-register"></i><p>Billing</p></div>
+        <div class="qa-card" onclick="navigate('staff')"><i class="fa fa-user-plus"></i><p>Staff</p></div>
+        <div class="qa-card" onclick="navigate('dashboard')"><i class="fa fa-chart-bar"></i><p>Dashboard</p></div>
+      </div>
+    </div>
+    <div class="stat-grid" id="home-stats"></div>
+  </section>
+
+  <!-- DASHBOARD PAGE -->
+  <section class="page" id="page-dashboard">
+    <div class="stat-grid" id="dash-stats"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="card">
+        <div class="card-header"><h3>Recent Orders</h3></div>
+        <div id="dash-orders-list" style="padding:4px 0"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Today's Reservations</h3></div>
+        <div id="dash-res-list" style="padding:4px 0"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU PAGE -->
+  <section class="page" id="page-menu">
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header"><h3>Add Menu Item</h3></div>
+      <div style="padding:20px">
+        <div class="form-grid">
+          <div class="form-group"><label>Item Name</label><input id="m-name" placeholder="e.g. Butter Chicken"/></div>
+          <div class="form-group"><label>Category</label>
+            <select id="m-cat"><option>Starter</option><option>Main Course</option><option>Dessert</option><option>Beverage</option><option>Special</option></select>
+          </div>
+          <div class="form-group"><label>Price (₹)</label><input id="m-price" type="number" placeholder="e.g. 250"/></div>
+          <div class="form-group"><label>Description</label><input id="m-desc" placeholder="Short description"/></div>
+        </div>
+        <button class="btn btn-gold" style="margin-top:16px" onclick="addMenuItem()"><i class="fa fa-plus"></i> Add Item</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Menu Items</h3><span id="menu-count" class="pill pill-gold"></span></div>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Name</th><th>Category</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="menu-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TABLES PAGE -->
+  <section class="page" id="page-tables">
+    <div style="display:flex;gap:14px;margin-bottom:22px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:7px;font-size:.82rem"><span style="width:12px;height:12px;border-radius:3px;background:var(--green);display:inline-block"></span>Available</div>
+      <div style="display:flex;align-items:center;gap:7px;font-size:.82rem"><span style="width:12px;height:12px;border-radius:3px;background:var(--red);display:inline-block"></span>Occupied</div>
+      <div style="display:flex;align-items:center;gap:7px;font-size:.82rem"><span style="width:12px;height:12px;border-radius:3px;background:var(--gold);display:inline-block"></span>Reserved</div>
+    </div>
+    <div class="floor-grid" id="floor-grid"></div>
+  </section>
+
+  <!-- RESERVATIONS PAGE -->
+  <section class="page" id="page-reservations">
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header"><h3>New Reservation</h3></div>
+      <div style="padding:20px">
+        <div class="form-grid">
+          <div class="form-group"><label>Customer Name</label><input id="r-name" placeholder="Full name"/></div>
+          <div class="form-group"><label>Phone</label><input id="r-phone" placeholder="10-digit number"/></div>
+          <div class="form-group"><label>Email</label><input id="r-email" placeholder="Optional"/></div>
+          <div class="form-group"><label>Table</label><select id="r-table"></select></div>
+          <div class="form-group"><label>Guests</label><input id="r-guests" type="number" min="1" placeholder="No. of guests"/></div>
+          <div class="form-group"><label>Date</label><input id="r-date" type="date"/></div>
+          <div class="form-group"><label>Time</label><input id="r-time" type="time"/></div>
+        </div>
+        <button class="btn btn-gold" style="margin-top:16px" onclick="addReservation()"><i class="fa fa-calendar-plus"></i> Book Table</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>All Reservations</h3></div>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Customer</th><th>Table</th><th>Guests</th><th>Date & Time</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="res-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ORDERS PAGE -->
+  <section class="page" id="page-orders">
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <h3>New Order</h3>
+        <button class="btn btn-gold btn-sm" onclick="openOrderModal()"><i class="fa fa-plus"></i> Create Order</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>All Orders</h3></div>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Table</th><th>Staff</th><th>Total</th><th>Status</th><th>Time</th><th>Action</th></tr></thead>
+        <tbody id="orders-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- BILLING PAGE -->
+  <section class="page" id="page-billing">
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <h3>Generate Bill</h3>
+        <button class="btn btn-gold btn-sm" onclick="openBillModal()"><i class="fa fa-file-invoice"></i> New Bill</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Billing History</h3></div>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Order ID</th><th>Table</th><th>Subtotal</th><th>Tax</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+        <tbody id="billing-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STAFF PAGE -->
+  <section class="page" id="page-staff">
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header"><h3>Add Staff Member</h3></div>
+      <div style="padding:20px">
+        <div class="form-grid">
+          <div class="form-group"><label>Full Name</label><input id="s-name" placeholder="Full name"/></div>
+          <div class="form-group"><label>Role</label>
+            <select id="s-role"><option>Manager</option><option>Waiter</option><option>Chef</option><option>Cashier</option><option>Host</option></select>
+          </div>
+          <div class="form-group"><label>Phone</label><input id="s-phone" placeholder="10-digit number"/></div>
+          <div class="form-group"><label>Email</label><input id="s-email" placeholder="Email address"/></div>
+          <div class="form-group"><label>Salary (₹)</label><input id="s-salary" type="number" placeholder="Monthly salary"/></div>
+          <div class="form-group"><label>Shift</label>
+            <select id="s-shift"><option>Morning</option><option>Evening</option><option>Night</option></select>
+          </div>
+        </div>
+        <button class="btn btn-gold" style="margin-top:16px" onclick="addStaff()"><i class="fa fa-user-plus"></i> Add Staff</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Staff Members</h3><span id="staff-count" class="pill pill-green"></span></div>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Name</th><th>Role</th><th>Phone</th><th>Shift</th><th>Salary</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="staff-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal">
+    <h3>Create New Order</h3>
+    <div class="form-grid" style="margin-bottom:18px">
+      <div class="form-group"><label>Table</label><select id="o-table"></select></div>
+      <div class="form-group"><label>Staff</label><select id="o-staff"></select></div>
+    </div>
+    <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:10px">SELECT ITEMS:</p>
+    <div class="menu-picker" id="order-menu-picker"></div>
+    <div class="order-items-list" id="order-items-list"></div>
+    <div class="form-group" style="margin-bottom:0">
+      <label>Notes</label><textarea id="o-notes" placeholder="Special instructions..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('order-modal')">Cancel</button>
+      <button class="btn btn-gold" onclick="submitOrder()"><i class="fa fa-check"></i> Place Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- BILL MODAL -->
+<div class="modal-overlay" id="bill-modal">
+  <div class="modal">
+    <h3>Generate Bill</h3>
+    <div class="form-group" style="margin-bottom:18px">
+      <label>Select Order</label>
+      <select id="b-order" onchange="loadOrderForBill()"></select>
+    </div>
+    <div id="bill-preview" style="margin-bottom:18px"></div>
+    <div class="form-grid" style="margin-bottom:18px">
+      <div class="form-group"><label>Tax %</label><input id="b-tax" type="number" value="5" oninput="recalcBill()"/></div>
+      <div class="form-group"><label>Discount ₹</label><input id="b-discount" type="number" value="0" oninput="recalcBill()"/></div>
+      <div class="form-group"><label>Payment Method</label>
+        <select id="b-payment"><option>Cash</option><option>Card</option><option>UPI</option><option>Online</option></select>
+      </div>
+    </div>
+    <div class="bill-summary" id="bill-summary"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('bill-modal')">Cancel</button>
+      <button class="btn btn-gold" onclick="submitBill()"><i class="fa fa-print"></i> Generate Bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let menuData=[], staffData=[], tablesData=[], orderItems={};
+
+// ── NAVIGATION ──
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{ if(n.textContent.trim().toLowerCase().includes(page.split('-')[0])) n.classList.add('active'); });
+  const titles={home:'Home',dashboard:'Dashboard',menu:'Menu Management',tables:'Table Management',reservations:'Reservations',orders:'Orders',billing:'Billing',staff:'Staff Management'};
+  document.getElementById('page-title').textContent=titles[page]||page;
+  const loaders={home:loadHomeStats,dashboard:loadDashboard,menu:loadMenu,tables:loadTables,reservations:loadReservations,orders:loadOrders,billing:loadBilling,staff:loadStaff};
+  if(loaders[page]) loaders[page]();
+}
+
+// ── DATE ──
+document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+// ── API HELPER ──
+async function api(path, method='GET', body=null){
+  const opts={method,headers:{'Content-Type':'application/json'}};
+  if(body) opts.body=JSON.stringify(body);
+  try{
+    const r=await fetch(API+path,opts);
+    return await r.json();
+  }catch(e){ showToast('Server offline — connect backend!','error'); return null; }
+}
+
+// ── TOAST ──
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show '+type;
+  setTimeout(()=>t.className='',2800);
+}
+
+// ── HOME STATS ──
+async function loadHomeStats(){
+  const stats=await api('/dashboard/stats');
+  if(!stats) return;
+  document.getElementById('home-stats').innerHTML=`
+    <div class="stat-card"><div class="icon">🧑‍🍳</div><div class="value">${stats.staff}</div><div class="label">Active Staff</div></div>
+    <div class="stat-card green"><div class="icon">🛒</div><div class="value">${stats.ordersToday}</div><div class="label">Orders Today</div></div>
+    <div class="stat-card blue"><div class="icon">💰</div><div class="value">₹${stats.revenueToday}</div><div class="label">Revenue Today</div></div>
+    <div class="stat-card red"><div class="icon">📅</div><div class="value">${stats.reservationsToday}</div><div class="label">Reservations Today</div></div>
+    <div class="stat-card"><div class="icon">🪑</div><div class="value">${stats.availableTables}</div><div class="label">Available Tables</div></div>
+  `;
+}
+
+// ── DASHBOARD ──
+async function loadDashboard(){
+  const stats=await api('/dashboard/stats');
+  if(!stats) return;
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card"><div class="icon">🧑‍🍳</div><div class="value">${stats.staff}</div><div class="label">Active Staff</div></div>
+    <div class="stat-card green"><div class="icon">🛒</div><div class="value">${stats.ordersToday}</div><div class="label">Orders Today</div></div>
+    <div class="stat-card blue"><div class="icon">💰</div><div class="value">₹${stats.revenueToday}</div><div class="label">Revenue Today</div></div>
+    <div class="stat-card red"><div class="icon">📅</div><div class="value">${stats.reservationsToday}</div><div class="label">Reservations Today</div></div>
+    <div class="stat-card"><div class="icon">🪑</div><div class="value">${stats.availableTables}</div><div class="label">Available Tables</div></div>
+  `;
+  const orders=await api('/orders');
+  if(orders){
+    document.getElementById('dash-orders-list').innerHTML=orders.slice(0,5).map(o=>`
+      <div style="padding:12px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:.84rem">
+        <span>Order #${o.id} — Table ${o.table_number||'?'}</span>
+        <span class="${statusPill(o.status)}">${o.status}</span>
+      </div>`).join('')||'<p style="padding:16px;color:var(--text-muted);font-size:.84rem">No orders yet</p>';
+  }
+  const res=await api('/reservations');
+  if(res){
+    const today=new Date().toISOString().slice(0,10);
+    const todayRes=res.filter(r=>r.reservation_date&&r.reservation_date.slice(0,10)===today);
+    document.getElementById('dash-res-list').innerHTML=todayRes.slice(0,5).map(r=>`
+      <div style="padding:12px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:.84rem">
+        <span>${r.customer_name} (${r.guests} guests)</span>
+        <span style="color:var(--text-muted)">${r.reservation_time}</span>
+      </div>`).join('')||'<p style="padding:16px;color:var(--text-muted);font-size:.84rem">No reservations today</p>';
+  }
+}
+
+// ── MENU ──
+async function loadMenu(){
+  const data=await api('/menu');
+  if(!data) return;
+  menuData=data;
+  document.getElementById('menu-count').textContent=data.length+' items';
+  document.getElementById('menu-tbody').innerHTML=data.map(m=>`
+    <tr>
+      <td style="color:var(--text-muted)">${m.id}</td>
+      <td><strong>${m.name}</strong><br><span style="font-size:.75rem;color:var(--text-muted)">${m.description||''}</span></td>
+      <td><span class="pill pill-blue">${m.category}</span></td>
+      <td style="color:var(--gold);font-weight:600">₹${m.price}</td>
+      <td><span class="pill ${m.is_available?'pill-green':'pill-red'}">${m.is_available?'Available':'Unavailable'}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteMenu(${m.id})"><i class="fa fa-trash"></i></button></td>
+    </tr>`).join('');
+}
+async function addMenuItem(){
+  const name=document.getElementById('m-name').value.trim();
+  const category=document.getElementById('m-cat').value;
+  const price=document.getElementById('m-price').value;
+  const description=document.getElementById('m-desc').value;
+  if(!name||!price){ showToast('Fill in name and price','error'); return; }
+  const res=await api('/menu','POST',{name,category,price,description});
+  if(res){ showToast('Menu item added!'); loadMenu(); document.getElementById('m-name').value=''; document.getElementById('m-price').value=''; document.getElementById('m-desc').value=''; }
+}
+async function deleteMenu(id){
+  if(!confirm('Delete this item?')) return;
+  const res=await api('/menu/'+id,'DELETE');
+  if(res){ showToast('Item deleted'); loadMenu(); }
+}
+
+// ── TABLES ──
+async function loadTables(){
+  const data=await api('/tables');
+  if(!data) return;
+  tablesData=data;
+  document.getElementById('floor-grid').innerHTML=data.map(t=>`
+    <div class="table-card ${t.status.toLowerCase()}" onclick="toggleTable(${t.id},'${t.status}')">
+      <div class="table-num">${t.table_number}</div>
+      <div class="table-info">${t.capacity} seats • ${t.location}</div>
+      <div style="margin-top:8px"><span class="pill ${t.status==='Available'?'pill-green':t.status==='Occupied'?'pill-red':'pill-gold'}">${t.status}</span></div>
+    </div>`).join('');
+}
+async function toggleTable(id,currentStatus){
+  const next={'Available':'Occupied','Occupied':'Available','Reserved':'Available'};
+  const res=await api('/tables/'+id,'PUT',{status:next[currentStatus]});
+  if(res){ showToast('Table status updated'); loadTables(); }
+}
+
+// ── RESERVATIONS ──
+async function loadReservations(){
+  const tables=await api('/tables');
+  if(tables){
+    tablesData=tables;
+    document.getElementById('r-table').innerHTML=tables.filter(t=>t.status!=='Occupied').map(t=>`<option value="${t.id}">Table ${t.table_number} (${t.capacity} seats)</option>`).join('');
+  }
+  const data=await api('/reservations');
+  if(!data) return;
+  document.getElementById('res-tbody').innerHTML=data.map(r=>`
+    <tr>
+      <td style="color:var(--text-muted)">${r.id}</td>
+      <td><strong>${r.customer_name}</strong><br><span style="font-size:.75rem;color:var(--text-muted)">${r.phone}</span></td>
+      <td>Table ${r.table_number||'?'}</td>
+      <td>${r.guests}</td>
+      <td>${r.reservation_date?r.reservation_date.slice(0,10):''} ${r.reservation_time}</td>
+      <td><span class="pill ${r.status==='Confirmed'?'pill-green':r.status==='Pending'?'pill-gold':'pill-red'}">${r.status}</span></td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-success btn-sm" onclick="updateRes(${r.id},'Confirmed')"><i class="fa fa-check"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deleteRes(${r.id})"><i class="fa fa-times"></i></button>
+      </td>
+    </tr>`).join('');
+}
+async function addReservation(){
+  const name=document.getElementById('r-name').value.trim();
+  const phone=document.getElementById('r-phone').value.trim();
+  const table_id=document.getElementById('r-table').value;
+  const guests=document.getElementById('r-guests').value;
+  const date=document.getElementById('r-date').value;
+  const time=document.getElementById('r-time').value;
+  if(!name||!phone||!guests||!date||!time){ showToast('Fill all required fields','error'); return; }
+  const res=await api('/reservations','POST',{customer_name:name,phone,email:document.getElementById('r-email').value,table_id,guests,reservation_date:date,reservation_time:time});
+  if(res){ showToast('Reservation booked!'); loadReservations(); }
+}
+async function updateRes(id,status){ const res=await api('/reservations/'+id,'PUT',{status}); if(res){ showToast('Status updated'); loadReservations(); } }
+async function deleteRes(id){ if(!confirm('Cancel reservation?')) return; const res=await api('/reservations/'+id,'DELETE'); if(res){ showToast('Reservation cancelled'); loadReservations(); } }
+
+// ── ORDERS ──
+async function loadOrders(){
+  const data=await api('/orders');
+  if(!data) return;
+  document.getElementById('orders-tbody').innerHTML=data.map(o=>`
+    <tr>
+      <td style="color:var(--text-muted)">#${o.id}</td>
+      <td>Table ${o.table_number||'?'}</td>
+      <td>${o.staff_name||'—'}</td>
+      <td style="color:var(--gold);font-weight:600">₹${o.total_amount}</td>
+      <td><span class="pill ${statusPill(o.status)}">${o.status}</span></td>
+      <td style="color:var(--text-muted);font-size:.78rem">${new Date(o.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</td>
+      <td>
+        ${o.status!=='Completed'&&o.status!=='Cancelled'?`<select onchange="updateOrderStatus(${o.id},this.value)" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:5px;border-radius:6px;font-size:.78rem">
+          <option>Pending</option><option>Preparing</option><option>Served</option><option>Completed</option><option>Cancelled</option>
+        </select>`:'—'}
+      </td>
+    </tr>`).join('');
+}
+async function openOrderModal(){
+  const tables=await api('/tables'); const staff=await api('/staff'); const menu=await api('/menu');
+  if(!tables||!staff||!menu) return;
+  tablesData=tables; staffData=staff; menuData=menu;
+  document.getElementById('o-table').innerHTML=tables.filter(t=>t.status==='Available').map(t=>`<option value="${t.id}">Table ${t.table_number}</option>`).join('');
+  document.getElementById('o-staff').innerHTML=staff.filter(s=>s.status==='Active').map(s=>`<option value="${s.id}">${s.name} (${s.role})</option>`).join('');
+  document.getElementById('order-menu-picker').innerHTML=menu.filter(m=>m.is_available).map(m=>`
+    <div class="menu-pick-item" onclick="addToOrder(${m.id},'${m.name}',${m.price})">
+      <div class="item-name">${m.name}</div>
+      <div class="item-price">₹${m.price}</div>
+    </div>`).join('');
+  orderItems={};
+  renderOrderItems();
+  document.getElementById('order-modal').classList.add('open');
+}
+function addToOrder(id,name,price){
+  if(orderItems[id]) orderItems[id].qty++;
+  else orderItems[id]={name,price,qty:1};
+  renderOrderItems();
+}
+function changeQty(id,delta){
+  if(!orderItems[id]) return;
+  orderItems[id].qty+=delta;
+  if(orderItems[id].qty<=0) delete orderItems[id];
+  renderOrderItems();
+}
+function renderOrderItems(){
+  const keys=Object.keys(orderItems);
+  if(!keys.length){ document.getElementById('order-items-list').innerHTML='<p style="color:var(--text-muted);font-size:.82rem;padding:8px 0">No items selected</p>'; return; }
+  document.getElementById('order-items-list').innerHTML=keys.map(id=>{
+    const item=orderItems[id];
+    return `<div class="order-item-row">
+      <span style="flex:1">${item.name}</span>
+      <button class="qty-btn" onclick="changeQty(${id},-1)">−</button>
+      <span style="min-width:24px;text-align:center">${item.qty}</span>
+      <button class="qty-btn" onclick="changeQty(${id},1)">+</button>
+      <span style="color:var(--gold);min-width:60px;text-align:right">₹${item.price*item.qty}</span>
+    </div>`;
+  }).join('');
+}
+async function submitOrder(){
+  const table_id=document.getElementById('o-table').value;
+  const staff_id=document.getElementById('o-staff').value;
+  const notes=document.getElementById('o-notes').value;
+  const keys=Object.keys(orderItems);
+  if(!keys.length){ showToast('Add at least one item','error'); return; }
+  const items=keys.map(id=>({menu_id:parseInt(id),quantity:orderItems[id].qty,unit_price:orderItems[id].price}));
+  const res=await api('/orders','POST',{table_id,staff_id,items,notes});
+  if(res){ showToast(`Order #${res.id} placed! Total ₹${res.total}`); closeModal('order-modal'); loadOrders(); }
+}
+async function updateOrderStatus(id,status){ const res=await api('/orders/'+id,'PUT',{status}); if(res){ showToast('Order updated'); loadOrders(); } }
+
+// ── BILLING ──
+async function loadBilling(){
+  const data=await api('/billing');
+  if(!data) return;
+  document.getElementById('billing-tbody').innerHTML=data.map(b=>`
+    <tr>
+      <td style="color:var(--text-muted)">${b.id}</td>
+      <td>#${b.order_id}</td>
+      <td>Table ${b.table_number||'?'}</td>
+      <td>₹${b.subtotal}</td>
+      <td>₹${b.tax}</td>
+      <td style="color:var(--gold);font-weight:700">₹${b.total}</td>
+      <td><span class="pill pill-blue">${b.payment_method}</span></td>
+      <td><span class="pill ${b.payment_status==='Paid'?'pill-green':'pill-gold'}">${b.payment_status}</span></td>
+    </tr>`).join('');
+}
+async function openBillModal(){
+  const orders=await api('/orders');
+  if(!orders) return;
+  const pending=orders.filter(o=>o.status!=='Completed'&&o.status!=='Cancelled');
+  document.getElementById('b-order').innerHTML=pending.map(o=>`<option value="${o.id}" data-total="${o.total_amount}">Order #${o.id} — Table ${o.table_number||'?'} (₹${o.total_amount})</option>`).join('');
+  loadOrderForBill();
+  document.getElementById('bill-modal').classList.add('open');
+}
+function loadOrderForBill(){ recalcBill(); }
+function recalcBill(){
+  const sel=document.getElementById('b-order');
+  if(!sel.options.length) return;
+  const subtotal=parseFloat(sel.options[sel.selectedIndex].dataset.total)||0;
+  const taxPct=parseFloat(document.getElementById('b-tax').value)||0;
+  const discount=parseFloat(document.getElementById('b-discount').value)||0;
+  const tax=(subtotal*taxPct/100).toFixed(2);
+  const total=(subtotal+parseFloat(tax)-discount).toFixed(2);
+  document.getElementById('bill-summary').innerHTML=`
+    <div class="bill-row"><span>Subtotal</span><span>₹${subtotal}</span></div>
+    <div class="bill-row"><span>Tax (${taxPct}%)</span><span>₹${tax}</span></div>
+    <div class="bill-row"><span>Discount</span><span>−₹${discount}</span></div>
+    <div class="bill-row total"><span>Total</span><span>₹${total}</span></div>
+  `;
+  document.getElementById('bill-summary').dataset.subtotal=subtotal;
+  document.getElementById('bill-summary').dataset.tax=tax;
+  document.getElementById('bill-summary').dataset.total=total;
+}
+async function submitBill(){
+  const order_id=document.getElementById('b-order').value;
+  const bs=document.getElementById('bill-summary').dataset;
+  const payment_method=document.getElementById('b-payment').value;
+  const discount=parseFloat(document.getElementById('b-discount').value)||0;
+  const res=await api('/billing','POST',{order_id,subtotal:bs.subtotal,tax:bs.tax,discount,total:bs.total,payment_method});
+  if(res){ showToast('Bill generated!'); closeModal('bill-modal'); loadBilling(); }
+}
+
+// ── STAFF ──
+async function loadStaff(){
+  const data=await api('/staff');
+  if(!data) return;
+  const active=data.filter(s=>s.status==='Active').length;
+  document.getElementById('staff-count').textContent=active+' active';
+  document.getElementById('staff-tbody').innerHTML=data.map(s=>`
+    <tr>
+      <td style="color:var(--text-muted)">${s.id}</td>
+      <td><strong>${s.name}</strong></td>
+      <td><span class="pill pill-blue">${s.role}</span></td>
+      <td>${s.phone}</td>
+      <td>${s.shift}</td>
+      <td>₹${Number(s.salary).toLocaleString()}</td>
+      <td><span class="pill ${s.status==='Active'?'pill-green':'pill-red'}">${s.status}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteStaff(${s.id})"><i class="fa fa-trash"></i></button></td>
+    </tr>`).join('');
+}
+async function addStaff(){
+  const name=document.getElementById('s-name').value.trim();
+  const role=document.getElementById('s-role').value;
+  const phone=document.getElementById('s-phone').value.trim();
+  const email=document.getElementById('s-email').value.trim();
+  const salary=document.getElementById('s-salary').value;
+  const shift=document.getElementById('s-shift').value;
+  if(!name||!phone){ showToast('Name and phone are required','error'); return; }
+  const res=await api('/staff','POST',{name,role,phone,email,salary,shift});
+  if(res){ showToast('Staff member added!'); loadStaff(); document.getElementById('s-name').value=''; document.getElementById('s-phone').value=''; document.getElementById('s-email').value=''; document.getElementById('s-salary').value=''; }
+}
+async function deleteStaff(id){ if(!confirm('Remove this staff member?')) return; const res=await api('/staff/'+id,'DELETE'); if(res){ showToast('Staff removed'); loadStaff(); } }
+
+// ── HELPERS ──
+function statusPill(s){ const m={'Pending':'pill-gold','Preparing':'pill-blue','Served':'pill-green','Completed':'pill-gray','Cancelled':'pill-red'}; return m[s]||'pill-gray'; }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }));
+
+// Init
+loadHomeStats();
+</script>
+</body>
+</html>
